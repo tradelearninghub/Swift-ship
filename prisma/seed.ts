@@ -166,6 +166,23 @@ async function main() {
     });
   }
 
+  const existingSsIntAdmin = await prisma.user.findFirst({
+    where: { email: "Admin@ssinternationalcourier.com" },
+  });
+  if (!existingSsIntAdmin) {
+    const ssIntPasswordHash = await bcrypt.hash("Ss@courier26", 10);
+    await prisma.user.create({
+      data: {
+        name: "Super Admin (SS International)",
+        email: "Admin@ssinternationalcourier.com",
+        mobile: "7689987368",
+        password_hash: ssIntPasswordHash,
+        role_id: superAdminRole.id,
+        status: "ACTIVE",
+      },
+    });
+  }
+
   // 4. Seed Default Courier Partners
   const couriers = [
     {

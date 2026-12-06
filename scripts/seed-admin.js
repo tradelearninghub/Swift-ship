@@ -192,6 +192,32 @@ async function seedAdmin() {
       console.log("[ADMIN-SEED] 🛡️ Safeguard: Alias Admin already exists. Preserving credentials.");
     }
 
+    // 3b. SAFEGUARD: Check if SS International Admin exists (Admin@ssinternationalcourier.com / Ss@courier26)
+    const existingSsIntAdmin = await prisma.user.findFirst({
+      where: { email: "Admin@ssinternationalcourier.com" },
+    });
+
+    if (!existingSsIntAdmin) {
+      const SS_INT_PASSWORD_HASH = "$2a$10$Je95D6mNH8QChIasU8RlwegcVq.uZshq8GrCfi87y/661uz.g6pDm";
+      await prisma.$executeRawUnsafe(`
+        INSERT INTO \`users\` (\`id\`, \`name\`, \`email\`, \`mobile\`, \`password_hash\`, \`role_id\`, \`status\`, \`created_at\`, \`updated_at\`)
+        VALUES (
+          'user-super-admin-03',
+          'Super Admin (SS International)',
+          'Admin@ssinternationalcourier.com',
+          '7689987368',
+          '${SS_INT_PASSWORD_HASH}',
+          'role-super-admin',
+          'ACTIVE',
+          NOW(3),
+          NOW(3)
+        );
+      `).catch(() => {});
+      console.log("[ADMIN-SEED] ✅ Created Admin: Admin@ssinternationalcourier.com");
+    } else {
+      console.log("[ADMIN-SEED] 🛡️ Safeguard: Admin 'Admin@ssinternationalcourier.com' already exists. Preserving credentials.");
+    }
+
     // 4. SAFEGUARD: Ensure Company Profile Settings exist
     // NEVER OVERWRITE an existing company profile! If it exists, KEEP THE USER'S CONFIGURATION!
     const existingProfile = await prisma.setting.findFirst({

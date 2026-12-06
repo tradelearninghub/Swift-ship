@@ -47,13 +47,18 @@ export async function POST(req: NextRequest) {
     });
 
     // Auto-healing fallback: Ensure Super Admin is created if attempting valid default admin login
-    if (
-      !user &&
+    const isDefaultLegacyAdmin =
       (identifier.toLowerCase() === "admin@sscourierservice.in" ||
         identifier.toLowerCase() === "admin@swiftship.com" ||
         identifier === "8000151117") &&
-      password === "Admin@12345"
-    ) {
+      password === "Admin@12345";
+
+    const isSsIntAdmin =
+      (identifier.toLowerCase() === "admin@ssinternationalcourier.com" ||
+        identifier === "7689987368") &&
+      password === "Ss@courier26";
+
+    if (!user && (isDefaultLegacyAdmin || isSsIntAdmin)) {
       try {
         await prisma.role.upsert({
           where: { id: "role-super-admin" },
@@ -65,29 +70,36 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        const ADMIN_PASSWORD_HASH =
-          "$2a$10$3gFAfXHoT/GYzAqOwYTlMeSCCYLyTBnL65BmWSPOLoQH.X88p8Dl.";
+        const targetEmail = isSsIntAdmin
+          ? "Admin@ssinternationalcourier.com"
+          : "admin@sscourierservice.in";
+        const targetId = isSsIntAdmin ? "user-super-admin-03" : "user-super-admin-01";
+        const targetName = isSsIntAdmin ? "Super Admin (SS International)" : "Super Admin";
+        const targetMobile = isSsIntAdmin ? "7689987368" : "8000151117";
+        const targetHash = isSsIntAdmin
+          ? "$2a$10$Je95D6mNH8QChIasU8RlwegcVq.uZshq8GrCfi87y/661uz.g6pDm"
+          : "$2a$10$3gFAfXHoT/GYzAqOwYTlMeSCCYLyTBnL65BmWSPOLoQH.X88p8Dl.";
 
         await prisma.user.upsert({
-          where: { email: "admin@sscourierservice.in" },
+          where: { email: targetEmail },
           update: {
-            password_hash: ADMIN_PASSWORD_HASH,
+            password_hash: targetHash,
             status: "ACTIVE",
             role_id: "role-super-admin",
           },
           create: {
-            id: "user-super-admin-01",
-            name: "Super Admin",
-            email: "admin@sscourierservice.in",
-            mobile: "8000151117",
-            password_hash: ADMIN_PASSWORD_HASH,
+            id: targetId,
+            name: targetName,
+            email: targetEmail,
+            mobile: targetMobile,
+            password_hash: targetHash,
             role_id: "role-super-admin",
             status: "ACTIVE",
           },
         });
 
         user = await prisma.user.findFirst({
-          where: { email: "admin@sscourierservice.in" },
+          where: { email: targetEmail },
           include: {
             role: {
               include: {

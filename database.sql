@@ -526,8 +526,7 @@ INSERT IGNORE INTO `role_permissions` (`role_id`, `permission_id`)
 SELECT 'role-staff', `id` FROM `permissions`
 WHERE `key` IN ('booking.view', 'booking.create', 'shipment.view', 'customer.view');
 
--- Seed Super Admin Users (admin@sscourierservice.in & admin@swiftship.com / Admin@12345)
--- Verified bcrypt hash: $2a$10$3gFAfXHoT/GYzAqOwYTlMeSCCYLyTBnL65BmWSPOLoQH.X88p8Dl.
+-- Seed Super Admin Users
 INSERT INTO `users` (`id`, `name`, `email`, `mobile`, `password_hash`, `role_id`, `status`, `created_at`, `updated_at`)
 VALUES 
 (
@@ -547,6 +546,17 @@ VALUES
   'admin@swiftship.com',
   '9876543210',
   '$2a$10$3gFAfXHoT/GYzAqOwYTlMeSCCYLyTBnL65BmWSPOLoQH.X88p8Dl.',
+  'role-super-admin',
+  'ACTIVE',
+  NOW(3),
+  NOW(3)
+),
+(
+  'user-super-admin-03',
+  'Super Admin (SS International)',
+  'Admin@ssinternationalcourier.com',
+  '7689987368',
+  '$2a$10$Je95D6mNH8QChIasU8RlwegcVq.uZshq8GrCfi87y/661uz.g6pDm',
   'role-super-admin',
   'ACTIVE',
   NOW(3),
