@@ -36,20 +36,47 @@ export function BookClient() {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-10 space-y-6 animate-in fade-in-50 duration-300">
-      {/* Header */}
-      <div className="text-center space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
-          <Plane className="w-3.5 h-3.5 text-[#C58B24] animate-pulse" />
-          <span>Global Air Express Courier</span>
+    <div
+      className={`${
+        currentUser ? "max-w-[1440px] py-3 sm:py-4 space-y-3" : "max-w-4xl py-6 sm:py-10 space-y-6"
+      } mx-auto px-3 sm:px-5 animate-in fade-in-50 duration-300`}
+    >
+      {/* Compact Header Strip when authenticated, standard centered header on login gate */}
+      {currentUser ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-xs">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-amber-50 text-amber-800 border border-amber-200">
+              <Plane className="w-3 h-3 text-[#C58B24] animate-pulse" />
+              <span>Global Air Express</span>
+            </div>
+            <div>
+              <h1 className="text-base sm:text-lg font-extrabold text-[#06122C] tracking-tight leading-tight">
+                Book International Shipment
+              </h1>
+              <p className="text-[11px] text-slate-500 hidden md:block">
+                Customs-cleared global parcel dispatch across 220+ countries with automated commercial invoices &amp; live tracking
+              </p>
+            </div>
+          </div>
+          <div className="text-[11px] text-slate-500 font-medium hidden sm:flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Signed in as <strong className="text-[#030164]">{currentUser.name}</strong></span>
+          </div>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#06122C] tracking-tight">
-          Book International Shipment
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Fast, customs-cleared global parcel dispatch across 220+ countries with automated commercial invoices, live tracking, and door-to-door transit.
-        </p>
-      </div>
+      ) : (
+        <div className="text-center space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide uppercase bg-amber-50 text-amber-800 border border-amber-200 shadow-xs">
+            <Plane className="w-3.5 h-3.5 text-[#C58B24] animate-pulse" />
+            <span>Global Air Express Courier</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#06122C] tracking-tight">
+            Book International Shipment
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Fast, customs-cleared global parcel dispatch across 220+ countries with automated commercial invoices, live tracking, and door-to-door transit.
+          </p>
+        </div>
+      )}
 
       {/* Loading State */}
       {loading ? (

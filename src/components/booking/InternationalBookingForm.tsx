@@ -3,13 +3,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { COUNTRIES, getStatesForCountry } from "@/lib/countries";
 import { INDIAN_STATES_AND_UTS } from "@/lib/geo";
 import {
   Globe,
-  MapPin,
   Package,
   FileText,
   DollarSign,
@@ -22,13 +20,10 @@ import {
   BookMarked,
   BookmarkCheck,
   User,
-  CreditCard,
   Loader2,
   Plane,
-  ShieldCheck,
-  Search,
   Barcode,
-  Tag,
+  Info,
 } from "lucide-react";
 
 export interface LineItem {
@@ -87,10 +82,8 @@ export function InternationalBookingForm({
   const [senderName, setSenderName] = useState(customerName || "");
   const [senderMobile, setSenderMobile] = useState(customerMobile || "");
   const [senderEmail, setSenderEmail] = useState(customerEmail || "");
-  const [senderCountry, setSenderCountry] = useState("India");
+  const [senderCountry] = useState("India");
   const [senderAddress1, setSenderAddress1] = useState("");
-  const [senderAddress2, setSenderAddress2] = useState("");
-  const [senderLandmark, setSenderLandmark] = useState("");
   const [senderCity, setSenderCity] = useState("");
   const [senderDistrict, setSenderDistrict] = useState("");
   const [senderState, setSenderState] = useState("");
@@ -105,7 +98,6 @@ export function InternationalBookingForm({
   const [receiverState, setReceiverState] = useState("");
   const [receiverCity, setReceiverCity] = useState("");
   const [receiverAddress1, setReceiverAddress1] = useState("");
-  const [receiverAddress2, setReceiverAddress2] = useState("");
 
   // Commercial Customs & Line Items
   const [invoiceNumber, setInvoiceNumber] = useState("");
@@ -233,7 +225,6 @@ export function InternationalBookingForm({
       if (addr.contact_mobile) setSenderMobile(addr.contact_mobile);
       if (addr.contact_email) setSenderEmail(addr.contact_email);
       setSenderAddress1(addr.address || "");
-      if (addr.landmark) setSenderLandmark(addr.landmark);
       if (addr.city) setSenderCity(addr.city);
       if (addr.district) setSenderDistrict(addr.district);
       if (addr.state) setSenderState(addr.state);
@@ -508,8 +499,6 @@ export function InternationalBookingForm({
         sender_email: senderEmail.trim() || undefined,
         sender_country: senderCountry.trim(),
         sender_address: senderAddress1.trim(),
-        sender_address_2: senderAddress2.trim() || undefined,
-        sender_landmark: senderLandmark.trim() || undefined,
         sender_city: senderCity.trim(),
         sender_district: senderDistrict.trim() || undefined,
         sender_state: senderState.trim(),
@@ -520,7 +509,6 @@ export function InternationalBookingForm({
         receiver_email: receiverEmail.trim() || undefined,
         receiver_country: receiverCountry.trim(),
         receiver_address: receiverAddress1.trim(),
-        receiver_address_2: receiverAddress2.trim() || undefined,
         receiver_city: receiverCity.trim(),
         receiver_state: receiverState.trim(),
         receiver_pincode: receiverPincode.trim(),
@@ -702,609 +690,103 @@ export function InternationalBookingForm({
   }
 
   // ----------------------------------------------------
-  // UNIFIED SINGLE-BOX BOOKING FORM (ONE SEAMLESS STEP)
+  // UNIFIED SINGLE-WINDOW COCKPIT BOOKING FORM
   // ----------------------------------------------------
   return (
     <div className="w-full">
       <form onSubmit={handleSubmit} noValidate>
-        {/* SINGLE UNIFIED CARD BOX */}
-        <Card className="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden transition-all">
+        <Card className="bg-surface-base rounded-2xl border border-border-default shadow-md overflow-hidden transition-all">
           {/* ============================================================== */}
-          {/* TOP SECTION: PRE-PRINTED AWB STICKER & DISPATCH DATE */}
+          {/* TOP COMPACT BAR: PRE-PRINTED AWB, ADMIN CONTROLS & CURRENCY */}
           {/* ============================================================== */}
-          <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-slate-50 border-b border-emerald-100/80">
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs">
-                  <Barcode className="w-3.5 h-3.5" />
+          <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#06122C]/[0.03] via-slate-50 to-emerald-50/40 border-b border-border-default flex flex-wrap items-center justify-between gap-2.5">
+            {/* Left: Pre-Printed AWB Barcode & Dispatch Date */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-emerald-50/90 border border-emerald-200/90 rounded-lg px-2 py-1">
+                <span
+                  className="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center shrink-0"
+                  title="Pre-Printed AWB Sticker & Dispatch Date (Optional)"
+                >
+                  <Barcode className="w-3 h-3" />
                 </span>
-                <h3 className="text-xs sm:text-sm font-bold text-slate-800">
-                  Pre-Printed AWB Sticker &amp; Dispatch Date (Optional)
-                </h3>
-              </div>
-              <span className="text-[10px] sm:text-xs text-emerald-800 font-semibold flex items-center gap-1 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-200/80">
-                <Tag className="w-3 h-3 text-emerald-700" /> Pre-Printed Tag
-              </span>
-            </div>
-
-            <p className="text-[11px] sm:text-xs text-slate-500 mb-3">
-              If you have physical pre-printed AWB sticker tags, enter the barcode number and consignment date below to link directly with carrier tracking.
-            </p>
-
-            <div className={`grid grid-cols-1 ${isAdminMode ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3.5 sm:gap-4`}>
-              <div>
-                <Input
-                  label="Pre-Printed AWB Barcode Number"
+                <input
+                  type="text"
                   name="manualAwb"
                   id="manualAwb"
                   value={manualAwb}
                   onChange={(e) => setManualAwb(e.target.value.toUpperCase())}
-                  placeholder="e.g. AWB-98214012"
-                  helperText="Physical barcode sticker number affixed on parcel"
+                  placeholder="Pre-Printed AWB (Optional)"
+                  title="Physical barcode sticker number affixed on parcel"
+                  className="h-7 w-36 sm:w-44 px-2 text-[11px] font-mono font-semibold bg-white border border-emerald-300/80 rounded focus:outline-none focus:ring-1 focus:ring-emerald-600 text-slate-800 placeholder:font-sans placeholder:text-slate-400"
                 />
-              </div>
-
-              <div>
-                <Input
-                  label="AWB Sticker / Dispatch Date"
+                <input
+                  type="date"
                   name="awbDate"
                   id="awbDate"
-                  type="date"
                   value={awbDate}
                   onChange={(e) => setAwbDate(e.target.value)}
-                  helperText="Date of consignment dispatch"
+                  title="AWB Sticker / Dispatch Date"
+                  className="h-7 px-1.5 text-[11px] bg-white border border-emerald-300/80 rounded focus:outline-none focus:ring-1 focus:ring-emerald-600 text-slate-700"
                 />
               </div>
 
+              {/* Admin-only Carrier & Charge Controls inline */}
               {isAdminMode && (
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Assign Carrier (Optional)
-                  </label>
-                  <select
-                    value={adminCourierId}
-                    onChange={(e) => setAdminCourierId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                  >
-                    <option value="">Manual / Allocate Later</option>
-                    {adminCouriers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.code})
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-slate-500">Foreign carrier partner allocation</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ============================================================== */}
-          {/* SECTION 1: SENDER INFORMATION (Origin: India) */}
-          {/* ============================================================== */}
-          <div className="px-4 py-3 sm:px-6 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] sm:text-xs font-bold">
-                1
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Sender Information (Origin: India)</span>
-              </h3>
-            </div>
-            {savedAddresses.length > 0 && (
-              <span className="text-[10px] sm:text-xs text-slate-600 font-medium flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                <BookMarked className="w-3 h-3 text-[#2563EB]" /> Address Book Active
-              </span>
-            )}
-          </div>
-
-          <div className="p-4 sm:p-6 space-y-4">
-            {/* Saved Address Book Dropdown for Sender */}
-            {savedAddresses.length > 0 && (
-              <div className="bg-blue-50/60 border border-blue-200/80 rounded-xl p-3 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] sm:text-xs font-bold text-[#030164] flex items-center gap-1.5">
-                    <BookMarked className="w-3.5 h-3.5 text-[#2563EB]" />
-                    Choose from Saved Addresses ({savedAddresses.length})
-                  </label>
-                  {!isAdminMode && (
-                    <Link
-                      href="/customer/addresses"
-                      target="_blank"
-                      className="text-[10px] sm:text-[11px] text-[#2563EB] hover:underline font-medium"
+                <div className="flex flex-wrap items-center gap-2 bg-blue-50/70 border border-blue-200/80 rounded-lg px-2 py-1">
+                  <div className="flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-[#030164] shrink-0" />
+                    <select
+                      value={adminCourierId}
+                      onChange={(e) => setAdminCourierId(e.target.value)}
+                      title="Assign Carrier (Optional)"
+                      className="h-7 px-2 text-[11px] font-medium bg-white border border-blue-200 rounded text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#030164]"
                     >
-                      Manage Address Book ↗
-                    </Link>
-                  )}
-                </div>
-                <select
-                  value={selectedSenderAddrId}
-                  onChange={(e) => handleSelectSenderAddress(e.target.value)}
-                  className="w-full h-9 sm:h-10 px-3 text-xs bg-white border border-blue-300 rounded-lg text-text-primary focus:ring-2 focus:ring-[#030164]/30 font-medium"
-                >
-                  <option value="">-- Select a saved pickup address to auto-populate --</option>
-                  {savedAddresses.map((addr) => (
-                    <option key={addr.id} value={addr.id}>
-                      {addr.label} {addr.is_default ? "★ (Default)" : ""}: {addr.address}, {addr.city} ({addr.pincode})
-                      {addr.contact_name ? ` — ${addr.contact_name}` : ""}
-                    </option>
-                  ))}
-                </select>
-                {selectedSenderAddrId && (
-                  <div className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Sender details auto-filled from Address Book
+                      <option value="">Carrier: Allocate Later</option>
+                      {adminCouriers.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} ({c.code})
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                )}
-              </div>
-            )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-              <div className="sm:col-span-2">
-                <Input
-                  label="Sender Full Name"
-                  name="senderName"
-                  id="senderName"
-                  value={senderName}
-                  onChange={(e) => {
-                    setSenderName(e.target.value);
-                    clearError("senderName");
-                  }}
-                  placeholder="e.g. Ramesh Sharma"
-                  error={errors.senderName}
-                  required
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <Input
-                  label="Pickup Street Address Line 1"
-                  name="senderAddress1"
-                  id="senderAddress1"
-                  value={senderAddress1}
-                  onChange={(e) => {
-                    setSenderAddress1(e.target.value);
-                    clearError("senderAddress1");
-                  }}
-                  placeholder="Plot/Flat number, building, street address"
-                  error={errors.senderAddress1}
-                  required
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <Input
-                  label="Address Line 2 (Optional)"
-                  name="senderAddress2"
-                  value={senderAddress2}
-                  onChange={(e) => setSenderAddress2(e.target.value)}
-                  placeholder="Suite, floor, area details"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <Input
-                  label="Landmark (Optional)"
-                  name="senderLandmark"
-                  value={senderLandmark}
-                  onChange={(e) => setSenderLandmark(e.target.value)}
-                  placeholder="Near landmark / hub"
-                />
-              </div>
-
-              <Input
-                label="City"
-                name="senderCity"
-                id="senderCity"
-                value={senderCity}
-                onChange={(e) => {
-                  setSenderCity(e.target.value);
-                  clearError("senderCity");
-                }}
-                placeholder="City"
-                error={errors.senderCity}
-                required
-              />
-
-              <Input
-                label="District (Optional)"
-                name="senderDistrict"
-                value={senderDistrict}
-                onChange={(e) => setSenderDistrict(e.target.value)}
-                placeholder="District"
-              />
-
-              <div className="space-y-1.5">
-                <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                  State / Union Territory <span className="text-status-danger">*</span>
-                </label>
-                <select
-                  name="senderState"
-                  id="senderState"
-                  value={senderState}
-                  onChange={(e) => {
-                    setSenderState(e.target.value);
-                    clearError("senderState");
-                  }}
-                  className={`w-full h-10 sm:h-11 px-3 py-2 text-xs sm:text-sm bg-surface-base border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#030164] ${
-                    errors.senderState ? "border-status-danger" : "border-border-default"
-                  }`}
-                >
-                  <option value="">-- Select Indian State / UT --</option>
-                  {INDIAN_STATES_AND_UTS.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-                {errors.senderState && (
-                  <p className="text-xs text-status-danger">{errors.senderState}</p>
-                )}
-              </div>
-
-              <Input
-                label="Pincode"
-                name="senderPincode"
-                id="senderPincode"
-                type="text"
-                maxLength={6}
-                value={senderPincode}
-                onChange={(e) => {
-                  setSenderPincode(e.target.value);
-                  clearError("senderPincode");
-                }}
-                placeholder="6-digit pincode"
-                error={errors.senderPincode}
-                required
-              />
-
-              <Input
-                label="Sender Mobile Number"
-                name="senderMobile"
-                id="senderMobile"
-                type="tel"
-                maxLength={10}
-                value={senderMobile}
-                onChange={(e) => {
-                  setSenderMobile(e.target.value);
-                  clearError("senderMobile");
-                }}
-                placeholder="10-digit Indian mobile"
-                helperText="Origin dispatch updates & pickup verification"
-                error={errors.senderMobile}
-                required
-              />
-
-              <Input
-                label="Sender Email (Optional)"
-                name="senderEmail"
-                id="senderEmail"
-                type="email"
-                value={senderEmail}
-                onChange={(e) => {
-                  setSenderEmail(e.target.value);
-                  clearError("senderEmail");
-                }}
-                placeholder="sender@example.com"
-                helperText="Digital dispatch receipts & tracking links"
-                error={errors.senderEmail}
-              />
-            </div>
-
-            {/* Option to Save Sender Address */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              <label className="flex items-center gap-2 text-xs font-semibold text-text-primary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={saveSenderAddress}
-                  onChange={(e) => setSaveSenderAddress(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#030164] focus:ring-[#030164] border-border-default"
-                />
-                <span className="flex items-center gap-1.5">
-                  <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
-                  Save this pickup address to Address Book
-                </span>
-              </label>
-              {saveSenderAddress && (
-                <div className="pl-6 pt-1 max-w-sm animate-in fade-in">
-                  <Input
-                    label="Address Label / Nickname"
-                    value={senderAddressLabel}
-                    onChange={(e) => setSenderAddressLabel(e.target.value)}
-                    placeholder="e.g. Head Office, Jaipur Hub"
-                  />
+                  <div className="flex items-center rounded border border-blue-200 bg-white overflow-hidden h-7">
+                    <span className="px-1.5 text-[10px] font-bold bg-slate-100 border-r border-blue-200 text-[#030164] h-full flex items-center">
+                      {currency === "USD" ? "$" : "₹"}
+                    </span>
+                    <input
+                      type="number"
+                      name="adminShippingCharge"
+                      id="adminShippingCharge"
+                      step="0.01"
+                      min="0"
+                      value={adminShippingCharge}
+                      onChange={(e) => {
+                        setAdminShippingCharge(e.target.value);
+                        clearError("adminShippingCharge");
+                      }}
+                      placeholder={currency === "USD" ? "Freight ($)" : "Freight (₹)"}
+                      title="Admin Shipping Charge"
+                      className="w-24 h-full px-2 text-[11px] font-mono text-slate-800 bg-transparent focus:outline-none"
+                    />
+                  </div>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* ============================================================== */}
-          {/* SECTION 2: RECEIVER / DESTINATION (Normal Address Layout) */}
-          {/* ============================================================== */}
-          <div className="px-4 py-3 sm:px-6 bg-slate-50 border-y border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] sm:text-xs font-bold">
-                2
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Receiver &amp; Destination Information</span>
-              </h3>
-            </div>
-            {savedAddresses.length > 0 && (
-              <span className="text-[10px] sm:text-xs text-slate-600 font-medium flex items-center gap-1 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                <BookMarked className="w-3 h-3 text-[#2563EB]" /> Address Book Active
-              </span>
-            )}
-          </div>
-
-          <div className="p-4 sm:p-6 space-y-4">
-            {/* Saved Address Book Dropdown for Receiver */}
-            {savedAddresses.length > 0 && (
-              <div className="bg-blue-50/60 border border-blue-200/80 rounded-xl p-3 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] sm:text-xs font-bold text-[#030164] flex items-center gap-1.5">
-                    <BookMarked className="w-3.5 h-3.5 text-[#2563EB]" />
-                    Choose from Saved Recipients ({savedAddresses.length})
-                  </label>
-                </div>
-                <select
-                  value={selectedReceiverAddrId}
-                  onChange={(e) => handleSelectReceiverAddress(e.target.value)}
-                  className="w-full h-9 sm:h-10 px-3 text-xs bg-white border border-blue-300 rounded-lg text-text-primary focus:ring-2 focus:ring-[#030164]/30 font-medium"
-                >
-                  <option value="">-- Select a recipient address to auto-populate --</option>
-                  {savedAddresses.map((addr) => (
-                    <option key={addr.id} value={addr.id}>
-                      {addr.label} {addr.is_default ? "★ (Default)" : ""}: {addr.address}, {addr.city} ({addr.country || "Abroad"})
-                      {addr.contact_name ? ` — ${addr.contact_name}` : ""}
-                    </option>
-                  ))}
-                </select>
-                {selectedReceiverAddrId && (
-                  <div className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Receiver details auto-filled from Address Book
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Recipient Address Fields in NORMAL SENDER-LIKE LAYOUT */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-              {/* 1. Recipient Full Name */}
-              <div className="sm:col-span-2">
-                <Input
-                  label="Recipient Full / Company Name"
-                  name="receiverName"
-                  id="receiverName"
-                  value={receiverName}
-                  onChange={(e) => {
-                    setReceiverName(e.target.value);
-                    clearError("receiverName");
-                  }}
-                  placeholder="e.g. John Doe / Global Tech Inc."
-                  error={errors.receiverName}
-                  required
-                />
-              </div>
-
-              {/* 2. Street Address Line 1 */}
-              <div className="sm:col-span-2">
-                <Input
-                  label="Delivery Street Address Line 1"
-                  name="receiverAddress1"
-                  id="receiverAddress1"
-                  value={receiverAddress1}
-                  onChange={(e) => {
-                    setReceiverAddress1(e.target.value);
-                    clearError("receiverAddress1");
-                  }}
-                  placeholder="Building/House number, Street name, Avenue"
-                  error={errors.receiverAddress1}
-                  required
-                />
-              </div>
-
-              {/* 3. Address Line 2 (Optional) */}
-              <div className="sm:col-span-2">
-                <Input
-                  label="Address Line 2 (Optional)"
-                  name="receiverAddress2"
-                  value={receiverAddress2}
-                  onChange={(e) => setReceiverAddress2(e.target.value)}
-                  placeholder="Apartment, suite, unit, building, floor, etc."
-                />
-              </div>
-
-              {/* 4. Destination Country */}
-              <div className="space-y-1.5">
-                <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                  Destination Country <span className="text-status-danger">*</span>
-                </label>
-                <select
-                  name="receiverCountry"
-                  id="receiverCountry"
-                  value={receiverCountry}
-                  onChange={(e) => {
-                    setReceiverCountry(e.target.value);
-                    setReceiverState("");
-                    clearError("receiverCountry");
-                  }}
-                  className={`w-full h-10 sm:h-11 px-3 py-2 text-xs sm:text-sm bg-surface-base border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#030164] ${
-                    errors.receiverCountry ? "border-status-danger" : "border-border-default"
-                  }`}
-                >
-                  {COUNTRIES.map((c) => (
-                    <option key={c.code} value={c.name}>
-                      {c.name} ({c.phoneCode})
-                    </option>
-                  ))}
-                </select>
-                {errors.receiverCountry && (
-                  <p className="text-xs text-status-danger">{errors.receiverCountry}</p>
-                )}
-              </div>
-
-              {/* 5. Destination City */}
-              <Input
-                label="Destination City"
-                name="receiverCity"
-                id="receiverCity"
-                value={receiverCity}
-                onChange={(e) => {
-                  setReceiverCity(e.target.value);
-                  clearError("receiverCity");
-                }}
-                placeholder="e.g. San Francisco, London, Dubai"
-                error={errors.receiverCity}
-                required
-              />
-
-              {/* 6. State / Province / Region */}
-              <div className="space-y-1.5">
-                <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                  State / Province / Region <span className="text-status-danger">*</span>
-                </label>
-                {receiverStatesList.length > 0 ? (
-                  <select
-                    name="receiverState"
-                    id="receiverState"
-                    value={receiverState}
-                    onChange={(e) => {
-                      setReceiverState(e.target.value);
-                      clearError("receiverState");
-                    }}
-                    className={`w-full h-10 sm:h-11 px-3 py-2 text-xs sm:text-sm bg-surface-base border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#030164] ${
-                      errors.receiverState ? "border-status-danger" : "border-border-default"
-                    }`}
-                  >
-                    <option value="">-- Select Province / State --</option>
-                    {receiverStatesList.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <Input
-                    name="receiverState"
-                    id="receiverState"
-                    value={receiverState}
-                    onChange={(e) => {
-                      setReceiverState(e.target.value);
-                      clearError("receiverState");
-                    }}
-                    placeholder="e.g. California, Ontario, Bavaria"
-                    error={errors.receiverState}
-                    required
-                  />
-                )}
-                {errors.receiverState && (
-                  <p className="text-xs text-status-danger">{errors.receiverState}</p>
-                )}
-              </div>
-
-              {/* 7. Postal / ZIP Code */}
-              <Input
-                label="Postal / ZIP Code"
-                name="receiverPincode"
-                id="receiverPincode"
-                value={receiverPincode}
-                onChange={(e) => {
-                  setReceiverPincode(e.target.value);
-                  clearError("receiverPincode");
-                }}
-                placeholder="e.g. 94103, SW1A 1AA, 75008"
-                error={errors.receiverPincode}
-                required
-              />
-
-              {/* 8. Recipient Phone Number */}
-              <Input
-                label="Recipient Phone Number (with Country Code)"
-                name="receiverMobile"
-                id="receiverMobile"
-                type="tel"
-                value={receiverMobile}
-                onChange={(e) => {
-                  setReceiverMobile(e.target.value);
-                  clearError("receiverMobile");
-                }}
-                placeholder="e.g. +1 415 555 2671"
-                helperText="Required by carrier for delivery alerts & OTP"
-                error={errors.receiverMobile}
-                required
-              />
-
-              {/* 9. Recipient Email Address (Optional) */}
-              <Input
-                label="Recipient Email Address (Optional)"
-                name="receiverEmail"
-                id="receiverEmail"
-                type="email"
-                value={receiverEmail}
-                onChange={(e) => {
-                  setReceiverEmail(e.target.value);
-                  clearError("receiverEmail");
-                }}
-                placeholder="recipient@company.com"
-                helperText="Customs invoices & tracking will be emailed to recipient"
-                error={errors.receiverEmail}
-              />
-            </div>
-
-            {/* Option to Save Recipient Address */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              <label className="flex items-center gap-2 text-xs font-semibold text-text-primary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={saveReceiverAddress}
-                  onChange={(e) => setSaveReceiverAddress(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#030164] focus:ring-[#030164] border-border-default"
-                />
-                <span className="flex items-center gap-1.5">
-                  <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
-                  Save this recipient address to Address Book
-                </span>
-              </label>
-              {saveReceiverAddress && (
-                <div className="pl-6 pt-1 max-w-sm animate-in fade-in">
-                  <Input
-                    label="Address Label / Nickname"
-                    value={receiverAddressLabel}
-                    onChange={(e) => setReceiverAddressLabel(e.target.value)}
-                    placeholder="e.g. US Client, London Office"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ============================================================== */}
-          {/* SECTION 3: CUSTOMS, COMMERCIAL INVOICE & PARCEL SPECS */}
-          {/* ============================================================== */}
-          <div className="px-4 py-3 sm:px-6 bg-slate-50 border-y border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] sm:text-xs font-bold">
-                3
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Customs Declaration, Invoice &amp; Parcel Specs</span>
-              </h3>
-            </div>
-
-            {/* Currency Selector Pill */}
-            <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+            {/* Right: Currency Switcher Pill */}
+            <div className="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-border-default shadow-2xs">
               <DollarSign className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span className="text-[11px] font-semibold text-slate-600">Currency:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Currency:
+              </span>
               <div className="inline-flex rounded-md bg-slate-100 p-0.5">
                 <button
                   type="button"
                   onClick={() => setCurrency("USD")}
-                  className={`px-2 py-0.5 text-xs font-bold rounded transition-all ${
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded transition-all cursor-pointer ${
                     currency === "USD"
-                      ? "bg-white text-[#030164] shadow-xs"
+                      ? "bg-[#030164] text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -1313,9 +795,9 @@ export function InternationalBookingForm({
                 <button
                   type="button"
                   onClick={() => setCurrency("INR")}
-                  className={`px-2 py-0.5 text-xs font-bold rounded transition-all ${
+                  className={`px-2 py-0.5 text-[11px] font-bold rounded transition-all cursor-pointer ${
                     currency === "INR"
-                      ? "bg-white text-[#030164] shadow-xs"
+                      ? "bg-[#030164] text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -1325,136 +807,898 @@ export function InternationalBookingForm({
             </div>
           </div>
 
-          <div className="p-4 sm:p-6 space-y-5">
-            {/* International Commercial Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              <div>
-                <label className="block text-xs font-bold text-text-primary mb-1.5">
-                  Service Level <span className="text-status-danger">*</span>
-                </label>
-                <select
-                  value={serviceType}
-                  onChange={(e) => setServiceType(e.target.value)}
-                  className="w-full h-10 sm:h-11 px-3 py-2 text-xs bg-surface-base border border-border-default rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-[#030164] font-medium"
-                >
-                  <option value="Express Worldwide (3-5 Days)">Express Worldwide (3-5 Days)</option>
-                  <option value="Priority Air Freight (2-4 Days)">Priority Air Freight (2-4 Days)</option>
-                  <option value="Economy Air Cargo (5-8 Days)">Economy Air Cargo (5-8 Days)</option>
-                </select>
+          {/* ============================================================== */}
+          {/* 3-COLUMN SINGLE-WINDOW WORKSPACE GRID */}
+          {/* ============================================================== */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border-default">
+            {/* ------------------------------------------------------------ */}
+            {/* COLUMN 1 (4/12): SENDER INFORMATION (Origin: India) */}
+            {/* ------------------------------------------------------------ */}
+            <div className="lg:col-span-4 flex flex-col">
+              <div className="px-3.5 py-2 bg-surface-subtle border-b border-border-default flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    1
+                  </span>
+                  <h3 className="text-xs font-bold text-text-primary flex items-center gap-1.5 truncate">
+                    <User className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                    <span className="truncate">Sender (Origin: India)</span>
+                  </h3>
+                </div>
+
+                {savedAddresses.length > 0 && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <select
+                      value={selectedSenderAddrId}
+                      onChange={(e) => handleSelectSenderAddress(e.target.value)}
+                      title="Choose from Saved Pickup Addresses"
+                      className="h-6 max-w-[145px] px-1.5 text-[10px] font-semibold bg-white border border-blue-200 rounded text-[#030164] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                    >
+                      <option value="">Saved Addresses ({savedAddresses.length})</option>
+                      {savedAddresses.map((addr) => (
+                        <option key={addr.id} value={addr.id}>
+                          {addr.label} {addr.is_default ? "★" : ""} ({addr.pincode || addr.city})
+                        </option>
+                      ))}
+                    </select>
+                    {!isAdminMode && (
+                      <Link
+                        href="/customer/addresses"
+                        target="_blank"
+                        className="text-[10px] font-semibold text-[#2563EB] hover:underline"
+                        title="Manage Address Book"
+                      >
+                        ↗
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div>
-                <Input
-                  label="Commercial Invoice No. (Optional)"
-                  value={invoiceNumber}
-                  onChange={(e) => setInvoiceNumber(e.target.value)}
-                  placeholder="e.g. INV-2026-0891"
-                  helperText="Leave empty to auto-generate"
-                />
-              </div>
+              <div className="p-3.5 space-y-2.5 flex-1">
+                {selectedSenderAddrId && (
+                  <div className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1 flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                    <span>Auto-filled from Address Book</span>
+                  </div>
+                )}
 
-              <div>
-                <Input
-                  label="Invoice Date"
-                  type="date"
-                  value={invoiceDate}
-                  onChange={(e) => setInvoiceDate(e.target.value)}
-                />
-              </div>
+                {/* Sender Name */}
+                <div>
+                  <label htmlFor="senderName" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                    Sender Full Name <span className="text-status-danger">*</span>
+                  </label>
+                  <input
+                    id="senderName"
+                    name="senderName"
+                    type="text"
+                    value={senderName}
+                    onChange={(e) => {
+                      setSenderName(e.target.value);
+                      clearError("senderName");
+                    }}
+                    placeholder="e.g. Ramesh Sharma"
+                    className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                      errors.senderName
+                        ? "border-status-danger focus:ring-status-danger"
+                        : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                    }`}
+                    required
+                  />
+                  {errors.senderName && (
+                    <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderName}</p>
+                  )}
+                </div>
 
-              <div>
-                <Input
-                  label="IOSS / VAT / Tax ID (Optional)"
-                  value={iossNumber}
-                  onChange={(e) => setIossNumber(e.target.value)}
-                  placeholder="e.g. IM1234567890"
-                  helperText="For EU / UK customs tax clearance"
-                />
+                {/* Mobile & Email */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="senderMobile" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Mobile (10-digit) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="senderMobile"
+                      name="senderMobile"
+                      type="tel"
+                      maxLength={10}
+                      value={senderMobile}
+                      onChange={(e) => {
+                        setSenderMobile(e.target.value);
+                        clearError("senderMobile");
+                      }}
+                      placeholder="e.g. 9876543210"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.senderMobile
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.senderMobile && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderMobile}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="senderEmail" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Sender Email
+                    </label>
+                    <input
+                      id="senderEmail"
+                      name="senderEmail"
+                      type="email"
+                      value={senderEmail}
+                      onChange={(e) => {
+                        setSenderEmail(e.target.value);
+                        clearError("senderEmail");
+                      }}
+                      placeholder="sender@example.com"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.senderEmail
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                    />
+                    {errors.senderEmail && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderEmail}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Pickup Street Address */}
+                <div>
+                  <label htmlFor="senderAddress1" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                    Pickup Street Address <span className="text-status-danger">*</span>
+                  </label>
+                  <input
+                    id="senderAddress1"
+                    name="senderAddress1"
+                    type="text"
+                    value={senderAddress1}
+                    onChange={(e) => {
+                      setSenderAddress1(e.target.value);
+                      clearError("senderAddress1");
+                    }}
+                    placeholder="Plot/Flat number, building, street address"
+                    className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                      errors.senderAddress1
+                        ? "border-status-danger focus:ring-status-danger"
+                        : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                    }`}
+                    required
+                  />
+                  {errors.senderAddress1 && (
+                    <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderAddress1}</p>
+                  )}
+                </div>
+
+                {/* Pincode & City */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="senderPincode" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Pincode <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="senderPincode"
+                      name="senderPincode"
+                      type="text"
+                      maxLength={6}
+                      value={senderPincode}
+                      onChange={(e) => {
+                        setSenderPincode(e.target.value);
+                        clearError("senderPincode");
+                      }}
+                      placeholder="6-digit pincode"
+                      className={`w-full h-8 px-2.5 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.senderPincode
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.senderPincode && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderPincode}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="senderCity" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      City <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="senderCity"
+                      name="senderCity"
+                      type="text"
+                      value={senderCity}
+                      onChange={(e) => {
+                        setSenderCity(e.target.value);
+                        clearError("senderCity");
+                      }}
+                      placeholder="City"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.senderCity
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.senderCity && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderCity}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* District & State */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="senderDistrict" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      District
+                    </label>
+                    <input
+                      id="senderDistrict"
+                      name="senderDistrict"
+                      type="text"
+                      value={senderDistrict}
+                      onChange={(e) => setSenderDistrict(e.target.value)}
+                      placeholder="District"
+                      className="w-full h-8 px-2.5 text-xs bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164] transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="senderState" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      State / UT <span className="text-status-danger">*</span>
+                    </label>
+                    <select
+                      id="senderState"
+                      name="senderState"
+                      value={senderState}
+                      onChange={(e) => {
+                        setSenderState(e.target.value);
+                        clearError("senderState");
+                      }}
+                      className={`w-full h-8 px-2 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.senderState
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                    >
+                      <option value="">Select State / UT</option>
+                      {INDIAN_STATES_AND_UTS.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.senderState && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.senderState}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Save Sender Address Toggle */}
+                <div className="pt-1.5 border-t border-slate-100 space-y-1.5">
+                  <label className="flex items-center gap-1.5 text-[11px] font-medium text-text-primary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={saveSenderAddress}
+                      onChange={(e) => setSaveSenderAddress(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded text-[#030164] focus:ring-[#030164] border-border-default"
+                    />
+                    <span className="flex items-center gap-1">
+                      <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                      Save pickup address to Address Book
+                    </span>
+                  </label>
+                  {saveSenderAddress && (
+                    <input
+                      type="text"
+                      value={senderAddressLabel}
+                      onChange={(e) => setSenderAddressLabel(e.target.value)}
+                      placeholder="Label e.g. Head Office, Jaipur Hub"
+                      className="w-full h-7 px-2 text-[11px] bg-surface-subtle border border-border-default rounded-md focus:outline-none focus:ring-1 focus:ring-[#030164]"
+                    />
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Itemized Line Items Table */}
-            <div className="space-y-2.5 pt-1">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-text-primary flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
-                    Itemized Commercial Line Items (Customs Declaration)
-                  </h4>
-                  <p className="text-[11px] text-text-muted">
-                    List every unique product in consignment with unit price in {currency}
-                  </p>
+            {/* ------------------------------------------------------------ */}
+            {/* COLUMN 2 (4/12): RECEIVER & DESTINATION INFORMATION */}
+            {/* ------------------------------------------------------------ */}
+            <div className="lg:col-span-4 flex flex-col">
+              <div className="px-3.5 py-2 bg-surface-subtle border-b border-border-default flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    2
+                  </span>
+                  <h3 className="text-xs font-bold text-text-primary flex items-center gap-1.5 truncate">
+                    <Globe className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                    <span className="truncate">Receiver &amp; Destination</span>
+                  </h3>
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={addLineItem}
-                  className="text-xs flex items-center gap-1 h-8"
-                >
-                  <Plus className="w-3 h-3" /> Add Product Item
-                </Button>
+
+                {savedAddresses.length > 0 && (
+                  <select
+                    value={selectedReceiverAddrId}
+                    onChange={(e) => handleSelectReceiverAddress(e.target.value)}
+                    title="Choose from Saved Recipients"
+                    className="h-6 max-w-[145px] px-1.5 text-[10px] font-semibold bg-white border border-blue-200 rounded text-[#030164] focus:outline-none focus:ring-1 focus:ring-[#2563EB] shrink-0"
+                  >
+                    <option value="">Saved Recipients ({savedAddresses.length})</option>
+                    {savedAddresses.map((addr) => (
+                      <option key={addr.id} value={addr.id}>
+                        {addr.label} {addr.is_default ? "★" : ""} ({addr.country || addr.city})
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
-              {errors.lineItems && (
-                <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>{errors.lineItems}</span>
-                </div>
-              )}
+              <div className="p-3.5 space-y-2.5 flex-1">
+                {selectedReceiverAddrId && (
+                  <div className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1 flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                    <span>Auto-filled from Address Book</span>
+                  </div>
+                )}
 
-              <div className="overflow-x-auto border border-border-default rounded-xl bg-surface-base">
-                <table className="w-full text-left text-xs min-w-[640px]">
-                  <thead className="bg-surface-subtle border-b border-border-default text-text-secondary uppercase text-[10px] tracking-wider font-bold">
-                    <tr>
-                      <th className="p-2.5">#</th>
-                      <th className="p-2.5 min-w-[150px]">Product Description *</th>
-                      <th className="p-2.5 min-w-[90px]">SKU / Ref</th>
-                      <th className="p-2.5 w-16 text-center">Qty *</th>
-                      <th className="p-2.5 w-24">Unit Price ({currency}) *</th>
-                      <th className="p-2.5 min-w-[90px]">HSN Code</th>
-                      <th className="p-2.5 w-16 text-center">Tax %</th>
-                      <th className="p-2.5 w-24 text-right">Subtotal</th>
-                      <th className="p-2.5 w-8 text-center"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-default">
+                {/* Recipient Name */}
+                <div>
+                  <label htmlFor="receiverName" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                    Recipient Full / Company Name <span className="text-status-danger">*</span>
+                  </label>
+                  <input
+                    id="receiverName"
+                    name="receiverName"
+                    type="text"
+                    value={receiverName}
+                    onChange={(e) => {
+                      setReceiverName(e.target.value);
+                      clearError("receiverName");
+                    }}
+                    placeholder="e.g. John Doe / Global Tech Inc."
+                    className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                      errors.receiverName
+                        ? "border-status-danger focus:ring-status-danger"
+                        : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                    }`}
+                    required
+                  />
+                  {errors.receiverName && (
+                    <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverName}</p>
+                  )}
+                </div>
+
+                {/* Phone & Email */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="receiverMobile" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Phone (with Code) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="receiverMobile"
+                      name="receiverMobile"
+                      type="tel"
+                      value={receiverMobile}
+                      onChange={(e) => {
+                        setReceiverMobile(e.target.value);
+                        clearError("receiverMobile");
+                      }}
+                      placeholder="e.g. +1 415 555 2671"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.receiverMobile
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.receiverMobile && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverMobile}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="receiverEmail" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Recipient Email
+                    </label>
+                    <input
+                      id="receiverEmail"
+                      name="receiverEmail"
+                      type="email"
+                      value={receiverEmail}
+                      onChange={(e) => {
+                        setReceiverEmail(e.target.value);
+                        clearError("receiverEmail");
+                      }}
+                      placeholder="recipient@company.com"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.receiverEmail
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                    />
+                    {errors.receiverEmail && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverEmail}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Delivery Street Address */}
+                <div>
+                  <label htmlFor="receiverAddress1" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                    Delivery Street Address <span className="text-status-danger">*</span>
+                  </label>
+                  <input
+                    id="receiverAddress1"
+                    name="receiverAddress1"
+                    type="text"
+                    value={receiverAddress1}
+                    onChange={(e) => {
+                      setReceiverAddress1(e.target.value);
+                      clearError("receiverAddress1");
+                    }}
+                    placeholder="Building/House number, Street name, Avenue"
+                    className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                      errors.receiverAddress1
+                        ? "border-status-danger focus:ring-status-danger"
+                        : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                    }`}
+                    required
+                  />
+                  {errors.receiverAddress1 && (
+                    <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverAddress1}</p>
+                  )}
+                </div>
+
+                {/* Country & City */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="receiverCountry" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Destination Country <span className="text-status-danger">*</span>
+                    </label>
+                    <select
+                      id="receiverCountry"
+                      name="receiverCountry"
+                      value={receiverCountry}
+                      onChange={(e) => {
+                        setReceiverCountry(e.target.value);
+                        setReceiverState("");
+                        clearError("receiverCountry");
+                      }}
+                      className={`w-full h-8 px-2 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.receiverCountry
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c.code} value={c.name}>
+                          {c.name} ({c.phoneCode})
+                        </option>
+                      ))}
+                    </select>
+                    {errors.receiverCountry && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverCountry}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="receiverCity" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Destination City <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="receiverCity"
+                      name="receiverCity"
+                      type="text"
+                      value={receiverCity}
+                      onChange={(e) => {
+                        setReceiverCity(e.target.value);
+                        clearError("receiverCity");
+                      }}
+                      placeholder="e.g. San Francisco, London"
+                      className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.receiverCity
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.receiverCity && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverCity}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* State / Province & Postal Code */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="receiverState" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      State / Province <span className="text-status-danger">*</span>
+                    </label>
+                    {receiverStatesList.length > 0 ? (
+                      <select
+                        id="receiverState"
+                        name="receiverState"
+                        value={receiverState}
+                        onChange={(e) => {
+                          setReceiverState(e.target.value);
+                          clearError("receiverState");
+                        }}
+                        className={`w-full h-8 px-2 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                          errors.receiverState
+                            ? "border-status-danger focus:ring-status-danger"
+                            : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                        }`}
+                      >
+                        <option value="">Select Province / State</option>
+                        {receiverStatesList.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        id="receiverState"
+                        name="receiverState"
+                        type="text"
+                        value={receiverState}
+                        onChange={(e) => {
+                          setReceiverState(e.target.value);
+                          clearError("receiverState");
+                        }}
+                        placeholder="e.g. California, Ontario"
+                        className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                          errors.receiverState
+                            ? "border-status-danger focus:ring-status-danger"
+                            : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                        }`}
+                        required
+                      />
+                    )}
+                    {errors.receiverState && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverState}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="receiverPincode" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Postal / ZIP Code <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="receiverPincode"
+                      name="receiverPincode"
+                      type="text"
+                      value={receiverPincode}
+                      onChange={(e) => {
+                        setReceiverPincode(e.target.value);
+                        clearError("receiverPincode");
+                      }}
+                      placeholder="e.g. 94103, SW1A 1AA"
+                      className={`w-full h-8 px-2.5 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                        errors.receiverPincode
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                    {errors.receiverPincode && (
+                      <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.receiverPincode}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Save Receiver Address Toggle */}
+                <div className="pt-1.5 border-t border-slate-100 space-y-1.5">
+                  <label className="flex items-center gap-1.5 text-[11px] font-medium text-text-primary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={saveReceiverAddress}
+                      onChange={(e) => setSaveReceiverAddress(e.target.checked)}
+                      className="w-3.5 h-3.5 rounded text-[#030164] focus:ring-[#030164] border-border-default"
+                    />
+                    <span className="flex items-center gap-1">
+                      <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                      Save recipient address to Address Book
+                    </span>
+                  </label>
+                  {saveReceiverAddress && (
+                    <input
+                      type="text"
+                      value={receiverAddressLabel}
+                      onChange={(e) => setReceiverAddressLabel(e.target.value)}
+                      placeholder="Label e.g. US Client, London Office"
+                      className="w-full h-7 px-2 text-[11px] bg-surface-subtle border border-border-default rounded-md focus:outline-none focus:ring-1 focus:ring-[#030164]"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* ------------------------------------------------------------ */}
+            {/* COLUMN 3 (4/12): PARCEL SPECS, CUSTOMS & LINE ITEMS */}
+            {/* ------------------------------------------------------------ */}
+            <div className="lg:col-span-4 flex flex-col">
+              <div className="px-3.5 py-2 bg-surface-subtle border-b border-border-default flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-md bg-[#030164] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                    3
+                  </span>
+                  <h3 className="text-xs font-bold text-text-primary flex items-center gap-1.5 truncate">
+                    <Package className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                    <span className="truncate">Parcel, Customs &amp; Invoice</span>
+                  </h3>
+                </div>
+                <span
+                  className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shrink-0"
+                  title="Estimated Volumetric Weight (L×W×H / 5000)"
+                >
+                  Vol: {volumetricWeightKg ? `${volumetricWeightKg} kg` : "0.00 kg"}
+                </span>
+              </div>
+
+              <div className="p-3.5 space-y-2.5 flex-1">
+                {/* Service Level & Category */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Service Level <span className="text-status-danger">*</span>
+                    </label>
+                    <select
+                      value={serviceType}
+                      onChange={(e) => setServiceType(e.target.value)}
+                      className="w-full h-8 px-2 text-[11px] font-medium bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164]"
+                    >
+                      <option value="Express Worldwide (3-5 Days)">Express Worldwide (3-5d)</option>
+                      <option value="Priority Air Freight (2-4 Days)">Priority Air Freight (2-4d)</option>
+                      <option value="Economy Air Cargo (5-8 Days)">Economy Air Cargo (5-8d)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                      Category <span className="text-status-danger">*</span>
+                    </label>
+                    <select
+                      value={parcelType}
+                      onChange={(e) => setParcelType(e.target.value)}
+                      className="w-full h-8 px-2 text-[11px] font-medium bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164]"
+                    >
+                      <option value="Commercial Merchandise">Commercial Merchandise</option>
+                      <option value="Documents / Legal Files">Documents / Legal Files</option>
+                      <option value="Commercial Samples">Commercial Samples (NCV)</option>
+                      <option value="Personal Effects">Personal Effects</option>
+                      <option value="Gift Consignment">Gift Consignment</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Weight & Dimensions (4-col compact row) */}
+                <div className="grid grid-cols-4 gap-1.5">
+                  <div>
+                    <label htmlFor="weightKg" className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      Weight (kg) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="weightKg"
+                      name="weightKg"
+                      type="number"
+                      step="0.01"
+                      min="0.1"
+                      value={weightKg}
+                      onChange={(e) => {
+                        setWeightKg(e.target.value);
+                        clearError("weightKg");
+                      }}
+                      placeholder="1.5"
+                      className={`w-full h-8 px-2 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 ${
+                        errors.weightKg
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="lengthCm" className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      L (cm) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="lengthCm"
+                      name="lengthCm"
+                      type="number"
+                      min="1"
+                      value={lengthCm}
+                      onChange={(e) => {
+                        setLengthCm(e.target.value);
+                        clearError("lengthCm");
+                      }}
+                      placeholder="25"
+                      className={`w-full h-8 px-2 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 ${
+                        errors.lengthCm
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="widthCm" className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      W (cm) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="widthCm"
+                      name="widthCm"
+                      type="number"
+                      min="1"
+                      value={widthCm}
+                      onChange={(e) => {
+                        setWidthCm(e.target.value);
+                        clearError("widthCm");
+                      }}
+                      placeholder="15"
+                      className={`w-full h-8 px-2 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 ${
+                        errors.widthCm
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="heightCm" className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      H (cm) <span className="text-status-danger">*</span>
+                    </label>
+                    <input
+                      id="heightCm"
+                      name="heightCm"
+                      type="number"
+                      min="1"
+                      value={heightCm}
+                      onChange={(e) => {
+                        setHeightCm(e.target.value);
+                        clearError("heightCm");
+                      }}
+                      placeholder="10"
+                      className={`w-full h-8 px-2 text-xs font-mono bg-surface-base border rounded-lg focus:outline-none focus:ring-1 ${
+                        errors.heightCm
+                          ? "border-status-danger focus:ring-status-danger"
+                          : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                      }`}
+                      required
+                    />
+                  </div>
+                </div>
+                {(errors.weightKg || errors.lengthCm || errors.widthCm || errors.heightCm) && (
+                  <p className="text-[10px] text-status-danger leading-tight">
+                    {errors.weightKg || errors.lengthCm || errors.widthCm || errors.heightCm}
+                  </p>
+                )}
+
+                {/* Invoice No, Date & IOSS (3-col compact row) */}
+                <div className="grid grid-cols-3 gap-1.5">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      Invoice No.
+                    </label>
+                    <input
+                      type="text"
+                      value={invoiceNumber}
+                      onChange={(e) => setInvoiceNumber(e.target.value)}
+                      placeholder="Auto / INV-01"
+                      className="w-full h-8 px-2 text-[11px] bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      Invoice Date
+                    </label>
+                    <input
+                      type="date"
+                      value={invoiceDate}
+                      onChange={(e) => setInvoiceDate(e.target.value)}
+                      className="w-full h-8 px-1.5 text-[11px] bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-text-primary mb-0.5">
+                      IOSS / VAT ID
+                    </label>
+                    <input
+                      type="text"
+                      value={iossNumber}
+                      onChange={(e) => setIossNumber(e.target.value)}
+                      placeholder="EU / UK Tax ID"
+                      className="w-full h-8 px-2 text-[11px] bg-surface-base border border-border-default rounded-lg focus:outline-none focus:border-[#030164] focus:ring-1 focus:ring-[#030164]"
+                    />
+                  </div>
+                </div>
+
+                {/* Contents / Customs Description */}
+                <div>
+                  <label htmlFor="description" className="block text-[11px] font-semibold text-text-primary mb-0.5">
+                    Detailed Contents / Customs Description <span className="text-status-danger">*</span>
+                  </label>
+                  <input
+                    id="description"
+                    name="description"
+                    type="text"
+                    value={description}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      clearError("description");
+                    }}
+                    placeholder="e.g. 5x Cotton T-Shirts, 2x Bluetooth Headphones"
+                    className={`w-full h-8 px-2.5 text-xs bg-surface-base border rounded-lg focus:outline-none focus:ring-1 transition-colors ${
+                      errors.description
+                        ? "border-status-danger focus:ring-status-danger"
+                        : "border-border-default focus:border-[#030164] focus:ring-[#030164]"
+                    }`}
+                    required
+                  />
+                  {errors.description && (
+                    <p className="text-[10px] text-status-danger mt-0.5 leading-tight">{errors.description}</p>
+                  )}
+                </div>
+
+                {/* Compact Itemized Commercial Line Items */}
+                <div className="pt-1.5 border-t border-slate-100 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-text-primary flex items-center gap-1">
+                      <FileText className="w-3 h-3 text-[#2563EB]" />
+                      Commercial Line Items ({currency})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={addLineItem}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-[#030164] bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3 h-3" /> Add Item
+                    </button>
+                  </div>
+
+                  {errors.lineItems && (
+                    <div className="px-2 py-1 bg-rose-50 border border-rose-200 rounded-md text-[10px] text-rose-700 flex items-center gap-1.5">
+                      <AlertCircle className="w-3 h-3 text-rose-600 shrink-0" />
+                      <span>{errors.lineItems}</span>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5 max-h-[126px] overflow-y-auto pr-0.5">
                     {lineItems.map((item, index) => (
-                      <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="p-2.5 font-mono text-text-muted text-[11px]">{index + 1}</td>
-                        <td className="p-1.5">
+                      <div
+                        key={item.id}
+                        className="p-1.5 bg-surface-subtle border border-border-default rounded-lg space-y-1"
+                      >
+                        <div className="flex items-center gap-1">
+                          <span className="text-[10px] font-mono text-text-muted w-3.5 shrink-0">
+                            {index + 1}.
+                          </span>
                           <input
                             type="text"
                             value={item.name}
                             onChange={(e) => handleLineItemChange(index, "name", e.target.value)}
-                            placeholder="e.g. Cotton T-Shirt, Circuit Board"
-                            className="w-full h-8 px-2 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white"
+                            placeholder="Product Description *"
+                            className="flex-1 min-w-0 h-7 px-2 text-[11px] bg-white border border-border-default rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
                             required
                           />
-                        </td>
-                        <td className="p-1.5">
-                          <input
-                            type="text"
-                            value={item.sku}
-                            onChange={(e) => handleLineItemChange(index, "sku", e.target.value)}
-                            placeholder="SKU-102"
-                            className="w-full h-8 px-2 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white font-mono"
-                          />
-                        </td>
-                        <td className="p-1.5">
                           <input
                             type="number"
                             min="1"
                             value={item.quantity}
+                            title="Quantity"
                             onChange={(e) =>
-                              handleLineItemChange(index, "quantity", Math.max(1, parseInt(e.target.value) || 1))
+                              handleLineItemChange(
+                                index,
+                                "quantity",
+                                Math.max(1, parseInt(e.target.value) || 1)
+                              )
                             }
-                            className="w-full h-8 px-1 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white text-center font-bold"
+                            className="w-11 h-7 px-1 text-[11px] font-bold text-center bg-white border border-border-default rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
                           />
-                        </td>
-                        <td className="p-1.5">
-                          <div className="relative">
-                            <span className="absolute left-2 top-2 text-[10px] text-text-muted font-bold">
+                          <div className="relative w-20 shrink-0">
+                            <span className="absolute left-1.5 top-1.5 text-[10px] font-bold text-text-muted">
                               {currency === "USD" ? "$" : "₹"}
                             </span>
                             <input
@@ -1462,24 +1706,44 @@ export function InternationalBookingForm({
                               min="0"
                               step="0.01"
                               value={item.unit_price || ""}
+                              title="Unit Price"
                               onChange={(e) =>
                                 handleLineItemChange(index, "unit_price", parseFloat(e.target.value) || 0)
                               }
                               placeholder="0.00"
-                              className="w-full h-8 pl-5 pr-1 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white font-mono text-right font-medium"
+                              className="w-full h-7 pl-4 pr-1 text-[11px] font-mono text-right bg-white border border-border-default rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
                             />
                           </div>
-                        </td>
-                        <td className="p-1.5">
+                          <span className="text-[11px] font-mono font-bold text-[#030164] w-14 text-right shrink-0 whitespace-nowrap">
+                            {currency === "USD" ? `$${item.total.toFixed(2)}` : `₹${item.total.toLocaleString()}`}
+                          </span>
+                          {lineItems.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeLineItem(index)}
+                              className="text-text-muted hover:text-rose-600 p-0.5 rounded transition-colors shrink-0 cursor-pointer"
+                              title="Delete line item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-1 pl-4">
+                          <input
+                            type="text"
+                            value={item.sku}
+                            onChange={(e) => handleLineItemChange(index, "sku", e.target.value)}
+                            placeholder="SKU / Ref"
+                            className="h-6 px-1.5 text-[10px] font-mono bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
+                          />
                           <input
                             type="text"
                             value={item.hsn_code}
                             onChange={(e) => handleLineItemChange(index, "hsn_code", e.target.value)}
-                            placeholder="e.g. 6204"
-                            className="w-full h-8 px-2 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white font-mono"
+                            placeholder="HSN Code"
+                            className="h-6 px-1.5 text-[10px] font-mono bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
                           />
-                        </td>
-                        <td className="p-1.5">
                           <input
                             type="number"
                             min="0"
@@ -1488,318 +1752,109 @@ export function InternationalBookingForm({
                             onChange={(e) =>
                               handleLineItemChange(index, "tax_rate", parseFloat(e.target.value) || 0)
                             }
-                            placeholder="0"
-                            className="w-full h-8 px-1 rounded-lg border border-border-default text-xs focus:ring-1 focus:ring-[#030164] bg-white text-center"
+                            placeholder="Tax %"
+                            className="h-6 px-1.5 text-[10px] bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-[#030164]"
                           />
-                        </td>
-                        <td className="p-2.5 text-right font-mono font-bold text-text-primary whitespace-nowrap text-xs">
-                          {currency === "USD" ? `$${item.total.toFixed(2)}` : `₹${item.total.toLocaleString()}`}
-                        </td>
-                        <td className="p-1.5 text-center">
-                          {lineItems.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => removeLineItem(index)}
-                              className="text-text-muted hover:text-rose-600 p-1 rounded-lg transition-colors"
-                              title="Delete line item"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </td>
-                      </tr>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                  <tfoot className="bg-surface-subtle font-bold border-t border-border-default">
-                    <tr>
-                      <td colSpan={7} className="p-2.5 text-right text-text-secondary uppercase text-[10px] sm:text-[11px]">
-                        Total Customs Valuation:
-                      </td>
-                      <td className="p-2.5 text-right font-mono text-xs sm:text-sm text-[#030164] whitespace-nowrap">
-                        {currency === "USD"
-                          ? `$${totalDeclaredValue.toFixed(2)} USD`
-                          : `₹${totalDeclaredValue.toLocaleString()} INR`}
-                      </td>
-                      <td></td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
-
-            {/* Parcel Physical Details */}
-            <div className="pt-3 border-t border-border-default space-y-3.5">
-              <h4 className="text-xs sm:text-sm font-bold text-text-primary flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5 text-emerald-600" />
-                Physical Package Dimensions &amp; Specifications
-              </h4>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                    Consignment Category <span className="text-status-danger">*</span>
-                  </label>
-                  <select
-                    value={parcelType}
-                    onChange={(e) => setParcelType(e.target.value)}
-                    className="w-full h-10 sm:h-11 px-3 py-2 text-xs sm:text-sm bg-surface-base border border-border-default rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-[#030164]"
-                  >
-                    <option value="Commercial Merchandise">Commercial Merchandise (Standard Export)</option>
-                    <option value="Documents / Legal Files">Documents / Legal Files (Air Courier)</option>
-                    <option value="Commercial Samples">Commercial Samples (No Commercial Value)</option>
-                    <option value="Personal Effects">Personal Effects / Household Relocation</option>
-                    <option value="Gift Consignment">Gift Consignment</option>
-                  </select>
-                </div>
-
-                <div>
-                  <Input
-                    label="Actual Weight (KG)"
-                    name="weightKg"
-                    id="weightKg"
-                    type="number"
-                    step="0.01"
-                    min="0.1"
-                    value={weightKg}
-                    onChange={(e) => {
-                      setWeightKg(e.target.value);
-                      clearError("weightKg");
-                    }}
-                    placeholder="e.g. 1.5"
-                    helperText="Actual scale weight in kg"
-                    error={errors.weightKg}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                    Volumetric Weight (Estimated)
-                  </label>
-                  <div className="h-10 sm:h-11 px-3 flex items-center bg-surface-subtle border border-border-default rounded-lg text-xs font-mono font-bold text-text-secondary">
-                    {volumetricWeightKg ? `${volumetricWeightKg} kg (L×W×H / 5000)` : "Enter L, W, H below"}
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
 
-              {/* Dimensions: Length, Width, Height */}
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-                <Input
-                  label="Length (cm)"
-                  name="lengthCm"
-                  id="lengthCm"
-                  type="number"
-                  min="1"
-                  value={lengthCm}
-                  onChange={(e) => {
-                    setLengthCm(e.target.value);
-                    clearError("lengthCm");
-                  }}
-                  placeholder="e.g. 25"
-                  error={errors.lengthCm}
-                  required
-                />
-                <Input
-                  label="Width (cm)"
-                  name="widthCm"
-                  id="widthCm"
-                  type="number"
-                  min="1"
-                  value={widthCm}
-                  onChange={(e) => {
-                    setWidthCm(e.target.value);
-                    clearError("widthCm");
-                  }}
-                  placeholder="e.g. 15"
-                  error={errors.widthCm}
-                  required
-                />
-                <Input
-                  label="Height (cm)"
-                  name="heightCm"
-                  id="heightCm"
-                  type="number"
-                  min="1"
-                  value={heightCm}
-                  onChange={(e) => {
-                    setHeightCm(e.target.value);
-                    clearError("heightCm");
-                  }}
-                  placeholder="e.g. 10"
-                  error={errors.heightCm}
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs sm:text-sm font-medium text-text-primary">
-                  Detailed Contents / Customs Description <span className="text-status-danger">*</span>
-                </label>
-                <textarea
-                  name="description"
-                  id="description"
-                  rows={2}
-                  value={description}
-                  onChange={(e) => {
-                    setDescription(e.target.value);
-                    clearError("description");
-                  }}
-                  placeholder="Provide an exact, non-generic description of contents for customs agents (e.g. 5x Cotton Men's T-Shirts, 2x Bluetooth Headphones)."
-                  className={`w-full p-2.5 sm:p-3 text-xs sm:text-sm bg-surface-base border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#030164] transition-colors ${
-                    errors.description ? "border-status-danger" : "border-border-default"
-                  }`}
-                  required
-                />
-                {errors.description && (
-                  <p className="text-xs text-status-danger">{errors.description}</p>
+          {/* ============================================================== */}
+          {/* VALIDATION / API ERROR ALERT STRIP */}
+          {/* ============================================================== */}
+          {(Object.keys(errors).length > 0 || apiError) && (
+            <div className="px-4 py-2 bg-rose-50 border-t border-rose-200 text-xs text-rose-800 flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                {apiError ? (
+                  <span>
+                    <strong className="text-rose-900">Submission Error: </strong>
+                    {apiError}
+                  </span>
+                ) : (
+                  <span>
+                    <strong className="text-rose-900">Please fix highlighted fields: </strong>
+                    {Object.values(errors).slice(0, 3).join(" • ")}
+                    {Object.keys(errors).length > 3 ? ` (+${Object.keys(errors).length - 3} more)` : ""}
+                  </span>
                 )}
               </div>
             </div>
-          </div>
+          )}
 
           {/* ============================================================== */}
-          {/* SECTION 4: DISPATCH & SUBMISSION */}
+          {/* BOTTOM DISPATCH SUMMARY & SUBMIT BAR */}
           {/* ============================================================== */}
-          <div className="px-4 py-3 sm:px-6 bg-slate-50 border-y border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-[11px] sm:text-xs font-bold">
-                ✓
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Dispatch &amp; Submission</span>
-              </h3>
-            </div>
-          </div>
-
-          <div className="p-4 sm:p-6 space-y-4">
-            {/* Quick Live Snapshot Bar */}
-            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between flex-wrap gap-2 text-xs">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-[#030164]">Consignment Overview:</span>
-                <span className="text-slate-600">India → {receiverCountry}</span>
+          <div className="px-4 py-2.5 bg-surface-subtle border-t border-border-default flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <div className="flex items-center gap-1.5 font-semibold text-[#030164]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span>India → {receiverCountry}</span>
                 <span className="text-slate-300">•</span>
-                <span className="text-slate-600">{serviceType}</span>
+                <span className="text-text-secondary font-medium">{serviceType}</span>
                 {weightKg && (
                   <>
                     <span className="text-slate-300">•</span>
-                    <span className="font-mono text-slate-700">{weightKg} kg</span>
+                    <span className="font-mono text-text-primary">{weightKg} kg</span>
                   </>
                 )}
               </div>
-              <div className="font-mono font-bold text-[#030164] text-xs sm:text-sm">
-                Value: {currency === "USD" ? `$${totalDeclaredValue.toFixed(2)} USD` : `₹${totalDeclaredValue.toLocaleString()} INR`}
+
+              <div
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[11px] font-mono font-bold text-[#030164]"
+                title={
+                  currency === "USD"
+                    ? `Approx ₹${totalDeclaredInrEquivalent.toLocaleString()} INR @ ${exchangeRate}`
+                    : undefined
+                }
+              >
+                Total Value:{" "}
+                {currency === "USD"
+                  ? `$${totalDeclaredValue.toFixed(2)} USD`
+                  : `₹${totalDeclaredValue.toLocaleString()} INR`}
               </div>
-            </div>
 
-            {/* Admin-only Allocation Controls (if in admin mode) */}
-            {isAdminMode && (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                <div className="flex items-center gap-2 border-b border-slate-200 pb-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#030164]" />
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-[#030164]">
-                    Admin Shipping Charge
-                  </h4>
-                </div>
-
-                <div className="max-w-xs">
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-slate-700">
-                      Charge ({currency})
-                    </label>
-                    <div className="flex rounded-lg border border-slate-300 focus-within:ring-1 focus-within:ring-[#030164] overflow-hidden bg-white">
-                      <span className="h-9 px-2.5 text-xs font-bold bg-slate-100 border-r border-slate-300 text-slate-700 flex items-center">
-                        {currency === "USD" ? "$" : "₹"}
-                      </span>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={adminShippingCharge}
-                        onChange={(e) => setAdminShippingCharge(e.target.value)}
-                        placeholder={currency === "USD" ? "e.g. 45.00" : "e.g. 3750"}
-                        className="w-full h-9 px-2.5 text-xs text-slate-800 bg-transparent focus:outline-none font-mono"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* International Customs Notice Banner */}
-            <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-[#030164]">Customs &amp; Freight Notice: </span>
-                <span className="leading-relaxed">
-                  Final freight charges and customs export clearances will be verified upon package intake. Destination import tariffs (if applicable) are assessed by destination country customs.
-                </span>
-              </div>
-            </div>
-
-            {/* Global Validation & Submission Error Alert */}
-            {Object.keys(errors).length > 0 && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold text-rose-900">Please complete all required fields:</div>
-                  <ul className="list-disc list-inside mt-1 space-y-0.5 text-rose-700 text-[11px]">
-                    {Object.entries(errors).slice(0, 4).map(([field, msg]) => (
-                      <li key={field}>{msg}</li>
-                    ))}
-                    {Object.keys(errors).length > 4 && (
-                      <li>...and {Object.keys(errors).length - 4} other field(s)</li>
-                    )}
-                  </ul>
-                </div>
-              </div>
-            )}
-
-            {apiError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-bold text-rose-900">Submission Error</div>
-                  <p className="mt-0.5">{apiError}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Final Action Button & Terms */}
-            <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="text-[11px] text-slate-500 text-center sm:text-left">
-                <span>By submitting, you agree to our </span>
+              <span
+                className="text-[10px] text-text-secondary hidden xl:inline-flex items-center gap-1"
+                title="Final freight charges and customs export clearances will be verified upon package intake. Destination import tariffs (if applicable) are assessed by destination country customs."
+              >
+                <Info className="w-3 h-3 text-[#2563EB]" />
+                <span>Freight &amp; customs verified at intake • By submitting, you agree to </span>
                 <Link href="/terms" target="_blank" className="text-[#2563EB] hover:underline font-semibold">
                   Carriage Terms
                 </Link>
-                <span> &amp; Customs Regulations.</span>
-              </div>
-
-              <Button
-                type="submit"
-                variant="accent"
-                size="lg"
-                disabled={isSubmitting}
-                className="w-full sm:w-auto px-7 py-3 bg-gradient-to-r from-[#030164] to-[#2563EB] hover:from-[#02004a] hover:to-[#1d4ed8] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-[#030164]/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Processing Consignment...</span>
-                  </>
-                ) : (
-                  <>
-                    <Plane className="w-4 h-4" />
-                    <span>
-                      {isAdminMode
-                        ? "Confirm & Dispatch International Shipment"
-                        : "Confirm & Submit International Booking"}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </Button>
+              </span>
             </div>
+
+            <Button
+              type="submit"
+              variant="accent"
+              size="md"
+              disabled={isSubmitting}
+              className="w-full sm:w-auto px-5 h-9 bg-gradient-to-r from-[#030164] to-[#2563EB] hover:from-[#02004a] hover:to-[#1d4ed8] text-white font-bold text-xs rounded-xl shadow-md shadow-[#030164]/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Processing Consignment...</span>
+                </>
+              ) : (
+                <>
+                  <Plane className="w-3.5 h-3.5" />
+                  <span>
+                    {isAdminMode
+                      ? "Confirm & Dispatch International Shipment"
+                      : "Confirm & Submit International Booking"}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </Button>
           </div>
         </Card>
       </form>

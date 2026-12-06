@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,10 +11,12 @@ import {
   Search,
   User,
   Bell,
-  LogOut,
   Menu,
   X,
   BookMarked,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -25,7 +27,26 @@ export default function CustomerLayout({
   children: React.ReactNode;
 }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("customer_sidebar_collapsed") === "true") {
+        setSidebarCollapsed(true);
+      }
+    } catch {}
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("customer_sidebar_collapsed", String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const navLinks = [
     { href: "/customer", label: "Dashboard", icon: LayoutDashboard },
@@ -39,20 +60,34 @@ export default function CustomerLayout({
 
   return (
     <div className="min-h-screen bg-surface-subtle flex flex-col md:flex-row">
-      {/* Desktop Sidebar Navigation */}
-      <aside className="hidden md:flex w-64 bg-surface-base border-r border-border-default flex-col shrink-0">
-        <div className="h-16 px-6 border-b border-border-default flex items-center justify-between">
-          <Link href="/customer" className="flex items-center gap-2 font-bold text-lg text-text-primary">
-            <div className="w-8 h-8 rounded-lg bg-[#030164] flex items-center justify-center text-white">
+      {/* Desktop Sidebar Navigation (Shrinks to Icon-Only 72px when collapsed) */}
+      <aside
+        className={`hidden md:flex ${
+          sidebarCollapsed ? "w-[72px]" : "w-64"
+        } transition-all duration-200 bg-surface-base border-r border-border-default flex-col shrink-0`}
+      >
+        <div
+          className={`h-16 border-b border-border-default flex items-center ${
+            sidebarCollapsed ? "px-2 justify-center" : "px-6 justify-between"
+          }`}
+        >
+          <Link
+            href="/customer"
+            title="SS International Courier - Customer Portal"
+            className="flex items-center gap-2 font-bold text-lg text-text-primary"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#030164] flex items-center justify-center text-white shrink-0">
               <Truck className="w-4 h-4 text-[#2563EB]" />
             </div>
-            <span>
-              SS<span className="text-[#2563EB]"> Customer</span>
-            </span>
+            {!sidebarCollapsed && (
+              <span>
+                SS<span className="text-[#2563EB]"> Customer</span>
+              </span>
+            )}
           </Link>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className={`flex-1 ${sidebarCollapsed ? "p-2" : "p-4"} space-y-1`}>
           {navLinks.map((link) => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
@@ -60,7 +95,10 @@ export default function CustomerLayout({
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                title={sidebarCollapsed ? link.label : undefined}
+                className={`flex items-center ${
+                  sidebarCollapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3.5 py-2.5"
+                } rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-blue-50 text-brand-primary font-bold"
                     : link.highlight
@@ -69,21 +107,27 @@ export default function CustomerLayout({
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{link.label}</span>
+                {!sidebarCollapsed && <span>{link.label}</span>}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-border-default space-y-1">
+        <div className={`${sidebarCollapsed ? "p-2 flex flex-col items-center gap-2" : "p-4 space-y-1"} border-t border-border-default`}>
           <Link
             href="/"
-            className="flex items-center gap-3 px-3.5 py-2 rounded-lg text-xs font-medium text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors"
+            title="Back to Public Website"
+            className={`flex items-center ${
+              sidebarCollapsed ? "justify-center p-2" : "gap-3 px-3.5 py-2"
+            } rounded-lg text-xs font-medium text-text-muted hover:text-text-primary hover:bg-surface-subtle transition-colors`}
           >
-            ← Back to Public Website
+            {sidebarCollapsed ? <ArrowLeft className="w-4 h-4" /> : "← Back to Public Website"}
           </Link>
-          <div className="px-3.5 py-2">
-            <SignOutButton className="text-red-600 hover:text-red-700" />
+          <div className={sidebarCollapsed ? "p-1" : "px-3.5 py-2"}>
+            <SignOutButton
+              showText={!sidebarCollapsed}
+              className="text-red-600 hover:text-red-700"
+            />
           </div>
         </div>
       </aside>
@@ -159,6 +203,19 @@ export default function CustomerLayout({
             >
               <Menu className="w-5 h-5" />
             </button>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              title={sidebarCollapsed ? "Expand sidebar" : "Shrink sidebar (icons only)"}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Shrink sidebar (icons only)"}
+              className="hidden md:inline-flex p-1.5 rounded-lg border border-border-default bg-surface-subtle hover:bg-slate-100 text-text-secondary hover:text-brand-primary transition-colors cursor-pointer"
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
             <h2 className="text-sm font-semibold text-text-secondary uppercase tracking-wider">
               Customer Self-Service
             </h2>
@@ -173,7 +230,13 @@ export default function CustomerLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">{children}</main>
+        <main
+          className={`flex-1 p-4 sm:p-6 ${
+            sidebarCollapsed ? "max-w-full" : "max-w-7xl"
+          } w-full mx-auto transition-all`}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

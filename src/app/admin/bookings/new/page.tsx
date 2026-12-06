@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
 import { InternationalBookingForm } from "@/components/booking/InternationalBookingForm";
 import {
   UserPlus,
@@ -189,135 +188,132 @@ export default function AdminNewBookingPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-text-primary">Create Direct Booking (Staff Intake)</h1>
-          <p className="text-xs text-text-secondary">
-            International parcel counter intake with customer association, automated commercial invoice, and direct courier dispatch
-          </p>
-        </div>
-        <Link href="/admin/bookings">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="w-4 h-4 mr-1.5" /> Back to Bookings
-          </Button>
-        </Link>
-      </div>
-
-      {/* CUSTOMER ASSOCIATION CARD */}
-      <Card className="p-5 space-y-4 border border-slate-200 shadow-xs overflow-visible relative z-30">
-        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-3">
-          <div className="font-bold text-xs uppercase tracking-wider text-brand-primary flex items-center gap-1.5">
-            <UserPlus className="w-4 h-4" /> Customer Association
+    <div className="max-w-[1560px] mx-auto space-y-3">
+      {/* Compact Header + Inline Customer Association Bar */}
+      <div className="bg-surface-base border border-border-default rounded-xl shadow-xs p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 relative z-30">
+        <div className="flex items-center gap-3">
+          <Link href="/admin/bookings">
+            <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs">
+              <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-sm sm:text-base font-bold text-text-primary leading-tight">
+              Create Direct Booking (Staff Intake)
+            </h1>
+            <p className="text-[11px] text-text-secondary hidden sm:block">
+              Single-window international parcel intake with customer association &amp; direct courier dispatch
+            </p>
           </div>
+        </div>
+
+        {/* Inline Customer Association Controls */}
+        <div className="flex flex-wrap items-center gap-2 flex-1 xl:max-w-xl justify-end">
+          {selectedCustomer ? (
+            <div className="flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 w-full sm:w-auto">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-full bg-[#030164] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                  {selectedCustomer.name.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-xs text-[#030164] truncate">
+                      {selectedCustomer.name}
+                    </span>
+                    <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-100 text-blue-800 uppercase">
+                      {selectedCustomer.account_type}
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 truncate">
+                    +91 {selectedCustomer.mobile}
+                    {selectedCustomer.email ? ` • ${selectedCustomer.email}` : ""}
+                  </div>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleClearCustomer}
+                className="h-7 px-2 text-[11px] text-slate-600 hover:text-red-600 shrink-0"
+              >
+                Change
+              </Button>
+            </div>
+          ) : (
+            <div className="relative flex-1 min-w-[240px]" ref={searchDropdownRef}>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={customerSearchQuery}
+                  onChange={(e) => setCustomerSearchQuery(e.target.value)}
+                  onFocus={() => {
+                    if (customerSearchResults.length > 0) setShowCustomerDropdown(true);
+                  }}
+                  placeholder="Associate customer by Name or Mobile..."
+                  className="w-full h-8 pl-8 pr-7 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#030164] text-slate-900"
+                />
+                {isSearchingCustomers && (
+                  <Loader2 className="w-3.5 h-3.5 text-slate-400 animate-spin absolute right-2.5 top-2.5" />
+                )}
+              </div>
+
+              {showCustomerDropdown && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 animate-in fade-in duration-150">
+                  {customerSearchResults.length > 0 ? (
+                    customerSearchResults.map((cust) => (
+                      <div
+                        key={cust.id}
+                        onClick={() => handleSelectCustomer(cust)}
+                        className="p-2.5 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
+                      >
+                        <div>
+                          <div className="font-bold text-xs text-slate-800 flex items-center gap-2">
+                            <span>{cust.name}</span>
+                            <span className="text-[10px] text-slate-500 font-normal">
+                              ({cust.account_type})
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">
+                            Mobile: +91 {cust.mobile} {cust.email && `• ${cust.email}`}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-bold text-brand-accent">Select</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-3 text-center text-xs text-slate-500">
+                      No matching customer found.
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowCustomerDropdown(false);
+                          setShowAddCustomerModal(true);
+                        }}
+                        className="block mx-auto mt-1 text-brand-primary font-bold hover:underline"
+                      >
+                        + Add &quot;{customerSearchQuery}&quot; as New Customer
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setShowAddCustomerModal(true)}
-            className="flex items-center gap-1 text-xs"
+            className="h-8 px-2.5 flex items-center gap-1 text-xs shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add New Customer</span>
+            <span>New Customer</span>
           </Button>
         </div>
-
-        {selectedCustomer ? (
-          /* Selected Customer Card */
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#030164] text-white flex items-center justify-center font-bold text-sm">
-                {selectedCustomer.name.slice(0, 2).toUpperCase()}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-[#030164]">{selectedCustomer.name}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 uppercase">
-                    {selectedCustomer.account_type}
-                  </span>
-                </div>
-                <div className="text-xs text-slate-500 mt-0.5">
-                  Mobile: <strong>+91 {selectedCustomer.mobile}</strong>
-                  {selectedCustomer.email && <span> • {selectedCustomer.email}</span>}
-                </div>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleClearCustomer}
-              className="text-xs text-slate-600 hover:text-red-600"
-            >
-              Change Customer
-            </Button>
-          </div>
-        ) : (
-          /* Customer Search Box */
-          <div className="relative z-30" ref={searchDropdownRef}>
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
-              <input
-                type="text"
-                value={customerSearchQuery}
-                onChange={(e) => setCustomerSearchQuery(e.target.value)}
-                onFocus={() => {
-                  if (customerSearchResults.length > 0) setShowCustomerDropdown(true);
-                }}
-                placeholder="Search registered customer by Name or Mobile number..."
-                className="w-full h-10 pl-9 pr-8 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#030164] text-slate-900"
-              />
-              {isSearchingCustomers && (
-                <Loader2 className="w-4 h-4 text-slate-400 animate-spin absolute right-3 top-3" />
-              )}
-            </div>
-
-            {/* Search Results Dropdown */}
-            {showCustomerDropdown && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 animate-in fade-in duration-150">
-                {customerSearchResults.length > 0 ? (
-                  customerSearchResults.map((cust) => (
-                    <div
-                      key={cust.id}
-                      onClick={() => handleSelectCustomer(cust)}
-                      className="p-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors"
-                    >
-                      <div>
-                        <div className="font-bold text-xs text-slate-800 flex items-center gap-2">
-                          <span>{cust.name}</span>
-                          <span className="text-[10px] text-slate-500 font-normal">
-                            ({cust.account_type})
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          Mobile: +91 {cust.mobile} {cust.email && `• ${cust.email}`}
-                        </div>
-                      </div>
-                      <span className="text-[11px] font-bold text-brand-accent">Select</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-4 text-center text-xs text-slate-500">
-                    No matching customer found.
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowCustomerDropdown(false);
-                        setShowAddCustomerModal(true);
-                      }}
-                      className="block mx-auto mt-1.5 text-brand-primary font-bold hover:underline"
-                    >
-                      + Add &quot;{customerSearchQuery}&quot; as New Customer
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-      </Card>
+      </div>
 
       {/* Inline Add Customer Modal */}
       {showAddCustomerModal && (
